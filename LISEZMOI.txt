@@ -1,0 +1,65 @@
+ATELIER PICO DE PRINCE — VERSION EN LIGNE AVEC COMPTES (Prince Ronis BANGOUP)
+============================================
+
+Ce dossier contient :
+  public/index.html          l'accueil : choisir Thonny ou Projets Prince
+  public/thonny.html         Thonny (éditeur MicroPython)
+  public/atelier.html        Projets Prince (circuit, grue LEGO, 8 projets)
+  functions/api/[[route]].js le serveur des comptes (Cloudflare le lance tout seul)
+
+IMPORTANT : le glisser-déposer de Cloudflare ne lance PAS le serveur.
+Il faut passer par GitHub (comme pour ton simulateur de vol).
+
+ÉTAPE 1 — GitHub (le site qui garde ton code en ligne)
+  1. Va sur github.com, clique sur « + » en haut à droite, puis « New repository ».
+  2. Nom : atelier-pico-de-prince. Clique sur « Create repository ».
+  3. Clique sur « uploading an existing file ».
+  4. Glisse les DEUX dossiers « public » et « functions » (et ce fichier) dans la page.
+  5. Clique sur « Commit changes ».
+
+ÉTAPE 2 — Cloudflare Pages relié à GitHub
+  1. dash.cloudflare.com > Workers & Pages > Create > onglet Pages > « Connect to Git ».
+  2. Choisis le dépôt atelier-pico-de-prince.
+  3. Framework preset : None.  Build command : (laisse vide).
+     Build output directory : public
+  4. Clique sur « Save and Deploy ». Ton site sera : https://atelier-pico-de-prince.pages.dev
+
+ÉTAPE 3 — La base de données D1 (là où sont gardés les comptes et projets)
+  1. Cloudflare > Storage & Databases > D1 > « Create database ». Nom : atelier-pico-db.
+  2. Workers & Pages > atelier-pico-de-prince > Settings > Bindings > Add > D1 database.
+     Variable name : DB      Database : atelier-pico-db.   Save.
+  (Les tables se créent toutes seules au premier passage.)
+
+ÉTAPE 4 — Connexion Google (bouton « Continuer avec Google »)
+  1. console.cloud.google.com > crée un projet « Atelier Pico ».
+  2. APIs & Services > OAuth consent screen : type External, nom de l'appli, ton e-mail. Enregistre.
+  3. APIs & Services > Credentials > Create credentials > OAuth client ID.
+     Type : Web application.
+     Authorized JavaScript origins : https://atelier-pico-de-prince.pages.dev
+  4. Copie le « Client ID » (il finit par .apps.googleusercontent.com).
+  5. Cloudflare > atelier-pico-de-prince > Settings > Variables and Secrets > Add :
+     GOOGLE_CLIENT_ID = (colle le Client ID)
+
+ÉTAPE 5 — Code par e-mail (pour les adresses d'école)
+  1. Crée un compte sur resend.com (service qui envoie les e-mails, gratuit jusqu'à 3000/mois).
+  2. Domains > Add domain : il faut un nom de domaine à toi (ex. atelierpico.be).
+     Ajoute chez ton fournisseur de domaine les lignes DNS que Resend te montre.
+     Sans domaine, Resend n'envoie qu'à TA propre adresse (bien pour tester seulement).
+  3. API Keys > Create API key. Copie la clé (elle commence par re_).
+  4. Cloudflare > Settings > Variables and Secrets > Add :
+     RESEND_API_KEY = (la clé)          -> choisis le type « Secret »
+     MAIL_FROM      = Atelier Pico <code@atelierpico.be>
+
+ÉTAPE 6 — Relancer
+  Cloudflare > atelier-pico-de-prince > Deployments > les « ... » du dernier > Retry deployment.
+  Ouvre le site, clique sur « Compte » en haut à droite.
+
+CE QUE FONT LES COMPTES
+  - Connexion avec Google, ou avec un code à 6 chiffres reçu par e-mail (valable 10 min, 5 essais).
+  - Le compte se crée tout seul à la première connexion.
+  - « Sauvegarder en ligne » garde le montage + tous les fichiers ; « Ouvrir » les recharge.
+  - Type de compte : Élève, Professeur ou École.
+  - Un professeur ou une école crée une école et reçoit un code à donner aux élèves ;
+    les élèves le tapent dans « Rejoindre » ; le professeur voit la liste des membres.
+
+Ne mets JAMAIS ta clé Resend dans un fichier de GitHub : seulement dans Cloudflare.
